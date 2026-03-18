@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The IPv4 Header Explained | Beginner's Guide</title>
+    
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES & RESET
+           ========================================================================== */
+        :root {
+            /* Light Theme Palette */
+            --bg-color: #f4f7fa;
+            --text-color: #333333;
+            --card-bg: #ffffff;
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --border-color: #e5e7eb;
+            --footer-bg: #111827;
+            --footer-text: #f9fafb;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s ease;
+        }
+
+        /* Dark Theme Palette Class */
+        .dark-mode {
+            --bg-color: #0f172a;
+            --text-color: #e2e8f0;
+            --card-bg: #1e293b;
+            --primary-color: #3b82f6;
+            --secondary-color: #60a5fa;
+            --border-color: #334155;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Basic Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           TYPOGRAPHY & UTILITIES
+           ========================================================================== */
+        h1, h2, h3 {
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .highlight {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        /* ==========================================================================
+           HEADER & HERO SECTION
+           ========================================================================== */
+        header {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            color: #ffffff;
+            padding: 100px 20px 80px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header h1 {
+            color: #ffffff;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        header p.subtitle {
+            font-size: 1.25rem;
+            max-width: 700px;
+            margin: 0 auto;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease-out 0.3s backwards;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid #fff;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: #fff;
+            color: var(--primary-color);
+        }
+
+        /* ==========================================================================
+           MAIN CONTENT
+           ========================================================================== */
+        .intro-section {
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin: -40px auto 40px;
+            max-width: 900px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .intro-section h2 {
+            font-size: 2rem;
+            border-bottom: 3px solid var(--accent-color);
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        /* Grid Layout for Fields */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            padding: 20px 0 60px;
+        }
+
+        /* Interactive Cards */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            opacity: 0; /* For scroll animation */
+            transform: translateY(30px); /* For scroll animation */
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border-color: var(--accent-color);
+        }
+
+        /* Animation class added via JS */
+        .card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .card h3 {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            color: var(--text-color);
+            opacity: 0.85;
+        }
+
+        /* ==========================================================================
+           FOOTER
+           ========================================================================== */
+        footer {
+            background-color: var(--footer-bg);
+            color: var(--footer-text);
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 40px;
+            /* Per requirements: Applying Britannia font */
+            font-family: 'Britannia', Georgia, 'Times New Roman', serif;
+            letter-spacing: 1px;
+        }
+
+        footer p {
+            font-size: 1.2rem;
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        /* ==========================================================================
+           ANIMATIONS & MEDIA QUERIES
+           ========================================================================== */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 2rem; }
+            header { padding: 80px 20px 60px; }
+            .intro-section { padding: 25px; margin: -20px 15px 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header / Hero Area -->
+    <header>
+        <button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+        <div class="container">
+            <h1>Decoding the IPv4 Header</h1>
+            <p class="subtitle">A beginner-friendly guide to understanding how data packets travel across the internet, explained through a simple postal analogy.</p>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container">
+        
+        <!-- Introduction Article -->
+        <section class="intro-section">
+            <h2>Welcome, Future Network Engineers!</h2>
+            <br>
+            <p>Hello everyone! As a Senior Network Engineer and Trainer, I remember how overwhelming networking concepts felt when I first started. Today, I want to demystify one of the most important concepts in computer networking: the <strong>IPv4 Header</strong>.</p>
+            
+            <p>If you are non-technical, don't worry. Think of sending data over the internet exactly like sending a package through the postal service. You don't just hand the postman a raw item; you put it inside an envelope or a box.</p>
+
+            <p>On the outside of that box, you stick a shipping label. This label contains the sender's address, the receiver's address, the size of the box, instructions like "Fragile", and an expiration date. In computer networking, the data you send (like a picture or an email) is the item, and the <strong>IPv4 Header is the shipping label</strong>.</p>
+
+            <p>Let's break down the fields on this digital shipping label one by one.</p>
+        </section>
+
+        <!-- Grid of IPv4 Fields -->
+        <section class="grid" id="fieldsGrid">
+            
+            <article class="card">
+                <span class="card-icon">🏷️</span>
+                <h3>1. Version (4 Bits)</h3>
+                <p><strong>The Analogy:</strong> The type of postal service you are using.</p>
+                <p>This tells the router which version of the Internet Protocol is being used. Since we are talking about IPv4, this field will always proudly state "Version 4". If it were IPv6, it would say 6. It ensures the router knows exactly how to read the rest of the label.</p>
+            </article>
+
+            <article class="card">
+                <span class="card-icon">📏</span>
+                <h3>2. IHL (Internet Header Length)</h3>
+                <p><strong>The Analogy:</strong> How big is the shipping label?</p>
+                <p>Sometimes shipping labels have extra stamps or special delivery instructions added to them. The IHL tells the receiving computer exactly where the "label" ends and where the actual "package" (your data) begins.</p>
+            </article>
+
+            <article class="card">
+                <span class="card-icon">⭐</span>
+                <h3>3. ToS (Type of Service / DSCP)</h3>
+                <p><strong>The Analogy:</strong> Priority Shipping (e.g., FedEx Overnight vs. Standard Mail).</p>
+                <p>Not all data is created equal. A live Zoom call needs to arrive instantly, while an email can afford a 2-second delay. This field flags the packet's priority, ensuring routers handle real-time traffic (like voice or video) faster than standard web browsing.</p>
+            </article>
+
+            <article class="card">
+                <span class="card-icon">📦</span>
+                <h3>4. Total Length (16 Bits)</h3>
+                <p><strong>The Analogy:</strong> The total weight and size of the box.</p>
+                <p>This field calculates the size of the entire packet—combining both the header (the label) and the payload (the data inside). It helps the receiving computer know exactly how much information it needs to process.</p>
+            </article>
+
+            <article class="card">
+                <span class="card-icon">🪪</span>
+                <h3>5. Identification (16 Bits)</h3>
+                <p><strong>The Analogy:</strong> A master tracking number for a multi-box shipment.</p>
+                <p>Sometimes a piece of data is too big to fit in one digital box, so it gets chopped into smaller pieces (Fragmentation). This ID number is attached to every piece so the receiving computer knows they all belong to the same original file.</p>
+            </article>
+
+            <article class="card">
+                <span class="card-icon">🚩</span>
+                <h3>6. Flags (3 Bits)</h3>
+                <p><strong>The Analogy:</strong> Stickers that say "Do Not Bend" or "Box 1 of 3".</p>
+                <p>These bits give specific fragmentation instructions. One flag might say "Do Not Fragment" (don't chop this box up). Another might say "More Fragments" (keep waiting, there are more pieces of this file coming behind me).</p>
+            </article>
+
+            <article class="card">
+                <span class="card-icon">🧩</span>
+                <h3>7. Fragment Offset (13 Bits)</h3>
+                <p><strong>The Analogy:</strong> The instruction manual to reassemble the pieces.</p>
+                <p>If a large packet was chopped into smaller fragments, they might arrive out of order. The offset tells the receiver exactly where this specific piece fits into the final puzzle, ensuring your picture doesn't load upside down!</p>
+            </article>
+
+            <article class="card">
+                <span class="card-icon">⏳</span>
+                <h3>8. TTL (Time to Live)</h3>
+                <p><strong>The Analogy:</strong> The expiration date of the package.</p>
+                <p>If a packet gets lost in the internet, bouncing from router to router in a loop, it could clog the system forever. The TTL starts at a number (like 64). Every time it passes a router, the number drops by 1. If it hits 0, the packet is destroyed. RIP!</p>
+            </article>
+
+            <article class="card">
+                <span class="card-icon">🗂️</span>
+                <h3>9. Protocol (8 Bits)</h3>
+                <p><strong>The Analogy:</strong> What department should handle this when it arrives?</p>
+                <p>Once the package reaches its destination, the computer needs to know who to give it to. Is it a TCP packet (needs a signature upon delivery)? Or a UDP packet (just drop it at the door)? This field points the data to the right internal protocol.</p>
+            </article>
+
+            <article class="card">
+                <span class="card-icon">🔒</span>
+                <h3>10. Header Checksum (16 Bits)</h3>
+                <p><strong>The Analogy:</strong> A wax seal to check for tampering or damage.</p>
+                <p>During transit, electrical interference might corrupt the data. The sender runs a mathematical formula on the header and writes the answer here. The receiver runs the same formula. If the answers don't match, the label is damaged, and the packet is thrown away.</p>
+            </article>
+
+            <article class="card">
+                <span class="card-icon">🏠</span>
+                <h3>11. Source IP Address (32 Bits)</h3>
+                <p><strong>The Analogy:</strong> The Sender's Return Address.</p>
+                <p>Exactly what it sounds like. This is the IP address of the computer, phone, or server that generated and sent the packet. It allows the receiving computer to know who to reply to.</p>
+            </article>
+
+            <article class="card">
+                <span class="card-icon">🎯</span>
+                <h3>12. Destination IP Address (32 Bits)</h3>
+                <p><strong>The Analogy:</strong> The Receiver's Delivery Address.</p>
+                <p>The most crucial part of the label. This is the IP address of the intended recipient. Every router on the internet looks at this field to decide which path the packet should take to get closer to its final home.</p>
+            </article>
+
+            <article class="card">
+                <span class="card-icon">➕</span>
+                <h3>13. Options & Padding</h3>
+                <p><strong>The Analogy:</strong> Blank tape to make the label a perfect square.</p>
+                <p>The Options field is rarely used today, but it allows for special testing and routing features. Because computers love standard sizes (multiples of 32 bits), "Padding" adds dummy zeros just to ensure the header ends cleanly, making it easier for the machine to read.</p>
+            </article>
+
+        </section>
+    </main>
+
+    <!-- Footer Area (Requires Britannia font per instructions) -->
+    <footer>
+        <p>Article written by Dev.</p>
+    </footer>
+
+    <!-- JavaScript for Interactivity -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Dark Mode Toggle functionality
+            const themeToggleBtn = document.getElementById('themeToggle');
+            const body = document.body;
+            
+            themeToggleBtn.addEventListener('click', () => {
+                body.classList.toggle('dark-mode');
+                
+                // Update button text based on theme
+                if (body.classList.contains('dark-mode')) {
+                    themeToggleBtn.textContent = '☀️ Light Mode';
+                } else {
+                    themeToggleBtn.textContent = '🌙 Dark Mode';
+                }
+            });
+
+            // 2. Scroll Animation (Intersection Observer)
+            // Adds subtle fade-in/slide-up animation as user scrolls down
+            const cards = document.querySelectorAll('.card');
+            
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15 // Triggers when 15% of the card is visible
+            };
+
+            const cardObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        // Add visibility class to trigger CSS animation
+                        entry.target.classList.add('visible');
+                        // Unobserve once animated to prevent repeating
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            cards.forEach(card => {
+                cardObserver.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>
